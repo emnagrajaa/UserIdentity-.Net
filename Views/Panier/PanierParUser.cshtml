@@ -1,0 +1,18 @@
+@model IEnumerable<PanierParUser>
+
+<h2>Mon panier</h2>
+
+<table class="table">
+    <tr>
+        <th>Nom</th>
+        <th>Prix</th>
+    </tr>
+
+@foreach (var item in Model)
+{
+    <tr>
+        <td>@item.Produit.Nom</td>
+        <td>@item.Produit.Prix</td>
+    </tr>
+}
+</table>

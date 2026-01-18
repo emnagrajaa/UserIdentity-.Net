@@ -1,0 +1,326 @@
+@page
+@model WebApp1.Areas.Identity.Pages.Account.RegisterModel
+@{
+    ViewData["Title"] = "Inscription";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <!-- Header -->
+            <div class="text-center mb-5">
+                <div class="mb-3">
+                    <i class="bi bi-person-plus-fill display-3 text-primary"></i>
+                </div>
+                <h1 class="display-5 fw-bold mb-2">Créer un compte</h1>
+                <p class="text-muted">Rejoignez-nous pour accéder à tous nos services</p>
+            </div>
+
+            <div class="row g-4">
+                <!-- Registration Form -->
+                <div class="col-lg-7">
+                    <div class="card shadow-sm border-0">
+                        <div class="card-header bg-gradient-primary text-white py-3">
+                            <h5 class="mb-0">
+                                <i class="bi bi-pencil-square me-2"></i>Informations du compte
+                            </h5>
+                        </div>
+                        <div class="card-body p-4">
+                            <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+                                @Html.AntiForgeryToken()
+                                <div asp-validation-summary="ModelOnly" class="alert alert-danger d-flex align-items-center" role="alert">
+                                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                                    <div>Veuillez corriger les erreurs ci-dessous.</div>
+                                </div>
+
+                                <!-- EMAIL -->
+                                <div class="mb-4">
+                                    <label asp-for="Input.Email" class="form-label fw-semibold">
+                                        <i class="bi bi-envelope-fill me-1 text-primary"></i>Adresse email
+                                        <span class="text-danger">*</span>
+                                    </label>
+                                    <input asp-for="Input.Email" 
+                                           class="form-control form-control-lg" 
+                                           placeholder="exemple@email.com"
+                                           autocomplete="email" />
+                                    <span asp-validation-for="Input.Email" class="text-danger small"></span>
+                                    <div class="form-text">
+                                        <i class="bi bi-info-circle me-1"></i>Nous ne partagerons jamais votre email
+                                    </div>
+                                </div>
+
+                                <!-- PASSWORD -->
+                                <div class="mb-4">
+                                    <label asp-for="Input.Password" class="form-label fw-semibold">
+                                        <i class="bi bi-lock-fill me-1 text-warning"></i>Mot de passe
+                                        <span class="text-danger">*</span>
+                                    </label>
+                                    <div class="input-group">
+                                        <input asp-for="Input.Password" 
+                                               class="form-control form-control-lg" 
+                                               type="password"
+                                               id="password"
+                                               placeholder="••••••••"
+                                               autocomplete="new-password" />
+                                        <button class="btn btn-outline-secondary" 
+                                                type="button" 
+                                                id="togglePassword">
+                                            <i class="bi bi-eye" id="toggleIcon"></i>
+                                        </button>
+                                    </div>
+                                    <span asp-validation-for="Input.Password" class="text-danger small"></span>
+                                    <div class="form-text">
+                                        <i class="bi bi-shield-check me-1"></i>Minimum 6 caractères recommandés
+                                    </div>
+                                </div>
+
+                                <!-- CONFIRM PASSWORD -->
+                                <div class="mb-4">
+                                    <label asp-for="Input.ConfirmPassword" class="form-label fw-semibold">
+                                        <i class="bi bi-shield-lock-fill me-1 text-success"></i>Confirmer le mot de passe
+                                        <span class="text-danger">*</span>
+                                    </label>
+                                    <input asp-for="Input.ConfirmPassword" 
+                                           class="form-control form-control-lg" 
+                                           type="password"
+                                           placeholder="••••••••"
+                                           autocomplete="new-password" />
+                                    <span asp-validation-for="Input.ConfirmPassword" class="text-danger small"></span>
+                                </div>
+
+                                <!-- CITY -->
+                                <div class="mb-4">
+                                    <label asp-for="Input.City" class="form-label fw-semibold">
+                                        <i class="bi bi-geo-alt-fill me-1 text-info"></i>Ville
+                                    </label>
+                                    <input asp-for="Input.City" 
+                                           class="form-control form-control-lg" 
+                                           placeholder="Votre ville"
+                                           autocomplete="address-level2" />
+                                    <span asp-validation-for="Input.City" class="text-danger small"></span>
+                                    <div class="form-text">
+                                        <i class="bi bi-info-circle me-1"></i>Optionnel
+                                    </div>
+                                </div>
+
+                                <div class="d-grid gap-2 pt-3 border-top">
+                                    <button id="registerSubmit" type="submit" class="btn btn-primary btn-lg">
+                                        <i class="bi bi-person-check-fill me-2"></i>Créer mon compte
+                                    </button>
+                                    <a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl" class="btn btn-outline-secondary">
+                                        <i class="bi bi-box-arrow-in-right me-2"></i>J'ai déjà un compte
+                                    </a>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- External Logins -->
+                <div class="col-lg-5">
+                    <div class="card shadow-sm border-0 h-100">
+                        <div class="card-header bg-light border-bottom py-3">
+                            <h5 class="mb-0">
+                                <i class="bi bi-share-fill me-2"></i>Connexion rapide
+                            </h5>
+                        </div>
+                        <div class="card-body p-4">
+                            @{
+                                if ((Model.ExternalLogins?.Count ?? 0) == 0)
+                                {
+                                    <div class="text-center py-5">
+                                        <i class="bi bi-plugin display-1 text-muted mb-3"></i>
+                                        <h6 class="text-muted">Aucun service externe</h6>
+                                        <p class="text-muted small">
+                                            Aucun service d'authentification externe n'est actuellement configuré.
+                                        </p>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <p class="text-muted mb-4">
+                                        <i class="bi bi-lightning-fill me-1"></i>
+                                        Inscrivez-vous rapidement avec :
+                                    </p>
+                                    <form id="external-account" 
+                                          asp-page="./ExternalLogin"
+                                          asp-route-returnUrl="@Model.ReturnUrl"
+                                          method="post">
+                                        <div class="d-grid gap-3">
+                                            @foreach (var provider in Model.ExternalLogins)
+                                            {
+                                                var providerClass = provider.Name.ToLower() switch
+                                                {
+                                                    "google" => "btn-google",
+                                                    "facebook" => "btn-facebook",
+                                                    "microsoft" => "btn-microsoft",
+                                                    "twitter" => "btn-twitter",
+                                                    _ => "btn-secondary"
+                                                };
+
+                                                var providerIcon = provider.Name.ToLower() switch
+                                                {
+                                                    "google" => "bi-google",
+                                                    "facebook" => "bi-facebook",
+                                                    "microsoft" => "bi-microsoft",
+                                                    "twitter" => "bi-twitter",
+                                                    _ => "bi-box-arrow-in-right"
+                                                };
+
+                                                <button type="submit"
+                                                        class="btn @providerClass btn-lg"
+                                                        name="provider"
+                                                        value="@provider.Name"
+                                                        title="S'inscrire avec @provider.DisplayName">
+                                                    <i class="bi @providerIcon me-2"></i>
+                                                    Continuer avec @provider.DisplayName
+                                                </button>
+                                            }
+                                        </div>
+                                    </form>
+
+                                    <div class="alert alert-info mt-4 d-flex align-items-start" role="alert">
+                                        <i class="bi bi-info-circle-fill me-2 mt-1"></i>
+                                        <small>
+                                            En utilisant un service externe, vous acceptez de partager vos informations de base avec notre application.
+                                        </small>
+                                    </div>
+                                }
+                            }
+
+                            <!-- Features List -->
+                            <div class="mt-4 pt-4 border-top">
+                                <h6 class="fw-bold mb-3">
+                                    <i class="bi bi-star-fill text-warning me-1"></i>Avantages du compte
+                                </h6>
+                                <ul class="list-unstyled">
+                                    <li class="mb-2">
+                                        <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                        <small>Accès complet à tous les services</small>
+                                    </li>
+                                    <li class="mb-2">
+                                        <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                        <small>Profil personnalisé</small>
+                                    </li>
+                                    <li class="mb-2">
+                                        <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                        <small>Support prioritaire</small>
+                                    </li>
+                                    <li>
+                                        <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                        <small>Sécurité maximale</small>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Privacy Notice -->
+            <div class="text-center mt-4">
+                <small class="text-muted">
+                    <i class="bi bi-shield-check me-1"></i>
+                    En créant un compte, vous acceptez nos 
+                    <a href="#" class="text-decoration-none">conditions d'utilisation</a> et notre 
+                    <a href="#" class="text-decoration-none">politique de confidentialité</a>.
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .bg-gradient-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    .card {
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    .form-control:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 0.25rem rgba(102, 126, 234, 0.25);
+    }
+
+    .btn {
+        transition: all 0.3s ease;
+    }
+
+    .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    /* External Login Buttons */
+    .btn-google {
+        background-color: #ea4335;
+        border-color: #ea4335;
+        color: white;
+    }
+
+    .btn-google:hover {
+        background-color: #d33426;
+        border-color: #d33426;
+        color: white;
+    }
+
+    .btn-facebook {
+        background-color: #1877f2;
+        border-color: #1877f2;
+        color: white;
+    }
+
+    .btn-facebook:hover {
+        background-color: #0d65d9;
+        border-color: #0d65d9;
+        color: white;
+    }
+
+    .btn-microsoft {
+        background-color: #00a4ef;
+        border-color: #00a4ef;
+        color: white;
+    }
+
+    .btn-microsoft:hover {
+        background-color: #008ccb;
+        border-color: #008ccb;
+        color: white;
+    }
+
+    .btn-twitter {
+        background-color: #1da1f2;
+        border-color: #1da1f2;
+        color: white;
+    }
+
+    .btn-twitter:hover {
+        background-color: #0c85d0;
+        border-color: #0c85d0;
+        color: white;
+    }
+</style>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Toggle password visibility
+        document.getElementById('togglePassword').addEventListener('click', function () {
+            const passwordInput = document.getElementById('password');
+            const toggleIcon = document.getElementById('toggleIcon');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleIcon.classList.remove('bi-eye');
+                toggleIcon.classList.add('bi-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                toggleIcon.classList.remove('bi-eye-slash');
+                toggleIcon.classList.add('bi-eye');
+            }
+        });
+    </script>
+}
